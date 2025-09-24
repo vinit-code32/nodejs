@@ -1,0 +1,69 @@
+version: 28.4.0
+services:
+ user:
+  build: ./user
+  port:
+  - "3000:3000"
+  env_file: ./user/.env
+  depends_on:
+  - redis
+  - rebbitmq
+  environment:
+  - REDIS:redis://redis:6379
+  - RABBIT_MQ:ampq://rebbitmq:5672
+
+indintiy-user:
+  build: ./indintiy-user
+  env_file: ./indintiy-user/.env
+  depends_on:
+  - redis
+  - rebbitmq
+  environment:
+  - REDIS:redis://redis:6379
+  - RABBIT_MQ:ampq://rebbitmq:5672
+   
+post-service:
+  build: ./post-service
+  env_file: ./post-service/.env
+  depends_on:
+  - redis
+  - rebbitmq
+  environment:
+  - REDIS:redis://redis:6379
+  - RABBIT_MQ:ampq://rebbitmq:5672  
+
+media-service:
+  build: ./media-service
+  env_file: ./media-service/.env
+  depends_on:
+  - redis
+  - rebbitmq
+  environment:
+  - REDIS:redis://redis:6379
+  - RABBIT_MQ:ampq://rebbitmq:5672   
+
+search-service:
+  build: ./search-service
+  env_file: ./search-service/.env
+  depends_on:
+  - redis
+  - rebbitmq
+  environment:
+  - REDIS:redis://redis:6379
+  - RABBIT_MQ:ampq://rebbitmq:5672  
+
+redis:
+ image: redis:alpine
+ ports:
+ - "6379:6379"
+ 
+rabbitmq:
+ image: rabbitmq:3-management
+ port:
+  - "5672:5672"
+  - "15672:15672"
+ healthcheck:
+  test: ["CMD","rabbitmq-diagnostice","-q","ping"]
+  intervel: 30s
+  timeout: 10s
+  retrise: 5
